@@ -1,0 +1,19 @@
+{
+  "name": "ev-charger-sales",
+  "version": "0.3.0",
+  "description": "EV charger sales toolkit for any company and any country: lead finder (commercial and domestic, no repeats), tender radar, pipeline dashboard, account brief, intro decks and technical offers, costing with 10 region price books (Middle East, India, South Asia, Europe, UK, USA, Australia) and duty by country of origin, client financial slides, and a catalog of 84 charger models from 10 manufacturers in China, Europe, the USA, India and Australia. Every skill ends in a dashboard with next-step buttons.",
+  "author": {
+    "name": "Amrit Mandal"
+  },
+  "keywords": [
+    "sales",
+    "ev-charging",
+    "lead-generation",
+    "tenders",
+    "proposals",
+    "costing",
+    "pipeline",
+    "price-book",
+    "boq"
+  ]
+}

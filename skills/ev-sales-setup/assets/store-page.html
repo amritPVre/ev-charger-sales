@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EV sales data</title>
+<meta name="claude:search" content="A read-only data page for an EV charger sales team. It lists every lead the lead finder has shown, with location, segment, score and status, plus products added from datasheets, price overrides and a log of past runs. Claude reads and updates it after each run so leads are never repeated; also known as a lead log or sales data store.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#26303a);--slab:light-dark(#ffd84a,#ffd84a);--slabink:#101418;--chip:light-dark(#f1f4f6,#1b232b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:700}
+h2{font-size:20px;margin:40px 0 10px;font-weight:700}
+.mute{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;padding-bottom:20px;border-bottom:2px solid var(--ink)}
+.fig{background:var(--slab);color:var(--slabink);padding:18px 22px}
+.fig b{display:block;font-size:52px;line-height:1}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:14px}
+.facts span b{font-weight:700}
+@media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="top">
+  <div>
+    <h1 id="title">EV sales data</h1>
+    <div class="mute" id="sub">Lead log and sales settings kept for the EV charger sales skills. Claude updates this page after every run.</div>
+    <div class="facts" id="facts"></div>
+  </div>
+  <div class="fig"><b id="nLeads">–</b>leads logged, never shown twice</div>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 12px}
+input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,select:focus-visible{outline:2px solid #2f6fdf;outline-offset:2px}
+.chip{display:inline-block;background:var(--chip);border-radius:4px;padding:1px 7px;font-size:12px}
+</style>
+<h2>Lead log</h2>
+<div class="bar">
+  <label for="q" class="mute">Search</label><input id="q" type="search" placeholder="Company, location or segment">
+  <label for="st" class="mute">Status</label>
+  <select id="st"><option value="">All</option><option>shown</option><option>added</option><option>rejected</option><option>won</option><option>lost</option></select>
+  <span class="mute" id="count"></span>
+</div>
+<div class="scroll"><table class="stack" id="leads"><thead><tr><th>Company</th><th>Location</th><th>Segment</th><th>Mode</th><th>Score</th><th>Signal</th><th>First seen</th><th>Status</th></tr></thead><tbody><tr><td colspan="8" class="mute" id="lmsg">Loading…</td></tr></tbody></table></div>
+
+<h2>Runs</h2>
+<div class="scroll"><table class="stack" id="runs"><thead><tr><th>Date</th><th>Location</th><th>Mode</th><th>Look-back</th><th>New leads</th><th>Skipped as repeats</th></tr></thead><tbody></tbody></table></div>
+
+<h2>Products added from datasheets</h2>
+<p class="mute">The plugin's built-in catalog is not listed here, only products added later.</p>
+<div class="scroll"><table class="stack" id="prods"><thead><tr><th>Model</th><th>Manufacturer</th><th>Type</th><th>Power</th><th>Source</th><th>Added</th></tr></thead><tbody></tbody></table></div>
+
+<h2>Price overrides</h2>
+<div class="scroll"><table class="stack" id="prices"><thead><tr><th>Code</th><th>Item</th><th>Unit supply</th><th>Unit installation</th><th>Currency</th><th>Updated</th></tr></thead><tbody></tbody></table></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let leads=[];
+function drawLeads(){
+  const q=$('q').value.trim().toLowerCase(),st=$('st').value;
+  const rows=leads.filter(l=>(!st||l.status===st)&&(!q||[l.company,l.location,l.sublocation,l.segment].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>String(b.first_seen||'').localeCompare(String(a.first_seen||'')));
+  $('count').textContent=rows.length+' of '+leads.length;
+  $('leads').tBodies[0].innerHTML=rows.length?rows.map(l=>`<tr><td><b>${esc(l.company)}</b></td><td>${esc([l.sublocation,l.location].filter(Boolean).join(', '))}</td><td><span class="chip">${esc(l.segment)}</span></td><td>${esc(l.mode)}</td><td>${esc(l.score)}</td><td>${esc(l.signal)}${/^https:\/\//.test(l.source_url||'')?` <a href="${esc(l.source_url)}">source</a>`:''}</td><td>${esc(l.first_seen)}</td><td>${esc(l.status)}</td></tr>`).join(''):'<tr><td colspan="8" class="mute">No leads logged yet.</td></tr>';
+}
+function table(id,rows,cols,empty){
+  $(id).tBodies[0].innerHTML=rows.length?rows.map(r=>'<tr>'+cols.map(c=>`<td>${esc(typeof c==='function'?c(r):r[c])}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${cols.length}" class="mute">${empty}</td></tr>`;
+}
+$('q').addEventListener('input',drawLeads);$('st').addEventListener('change',drawLeads);
+addEventListener('claude:export',e=>e.detail.setRows('#leads',leads.map(l=>({Company:l.company,Location:[l.sublocation,l.location].filter(Boolean).join(', '),Segment:l.segment,Mode:l.mode,Score:l.score,Signal:l.signal,Source:l.source_url,'First seen':l.first_seen,Status:l.status}))));
+const timer=setTimeout(()=>{$('lmsg')&&($('lmsg').textContent='Still loading. If this stays, sign in to claude.ai to see the data.');},10000);
+(async()=>{
+  const db=await claude.use('db');
+  if(!db){clearTimeout(timer);$('lmsg').textContent='The data store is not available in this view.';return;}
+  db.collection('leads').onSnapshot(s=>{clearTimeout(timer);leads=s.docs.map(d=>d.data());$('nLeads').textContent=leads.length;drawLeads();},()=>{clearTimeout(timer);$('lmsg').textContent='Could not load the lead log.';});
+  db.collection('runs').onSnapshot(s=>table('runs',s.docs.map(d=>d.data()).sort((a,b)=>String(b.date).localeCompare(String(a.date))),['date','location','mode',r=>r.lookback_months?r.lookback_months+' months':'',
+    'new_leads','skipped_repeats'],'No runs logged yet.'));
+  db.collection('products').onSnapshot(s=>table('prods',s.docs.map(d=>d.data()),['id','manufacturer','category',r=>r.power_kw?r.power_kw+' kW':'','source','added'],'None added yet.'));
+  db.collection('prices').onSnapshot(s=>table('prices',s.docs.map(d=>d.data()),['code','item','unit_supply','unit_install','currency','updated'],'Using the price book defaults.'));
+  db.doc('config/profile').onSnapshot(s=>{if(!s.exists)return;const p=s.data();if(p.company_name){$('title').textContent=p.company_name+' EV sales data';document.title=p.company_name+' EV sales data';}});
+  db.doc('config/settings').onSnapshot(s=>{if(!s.exists)return;const v=s.data();
+    $('facts').innerHTML=[['Home locations',(v.home_locations||[]).join(', ')],['Currency',v.currency],['Default look-back',v.lookback_default_months?v.lookback_default_months+' months':''],['Last lead run',v.last_lead_run]].filter(x=>x[1]).map(([k,x])=>`<span>${esc(k)}: <b>${esc(x)}</b></span>`).join('');});
+})();
+}
+</script>
+</body>
+</html>
