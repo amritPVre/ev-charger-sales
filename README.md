@@ -6,7 +6,7 @@ See **[WORKFLOW.md](WORKFLOW.md)** for the workflow diagrams, the inputs each sk
 
 ## Install
 
-Download `ev-charger-sales.plugin` from the [latest release](../../releases/latest) and add it to Claude as a plugin. To build it yourself, zip the contents of this folder (with `.claude-plugin/` at the top level) and rename the zip to `ev-charger-sales.plugin`.
+Download [`dist/ev-charger-sales.plugin`](dist/ev-charger-sales.plugin) and add it to Claude as a plugin. To build it yourself, zip the contents of this folder (with `.claude-plugin/` at the top level) and rename the zip to `ev-charger-sales.plugin`.
 
 ## Skills
 
